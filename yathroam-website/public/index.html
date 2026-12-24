@@ -390,6 +390,7 @@
         <select id="filter-time" onchange="renderBookingsView()">
           <option value="upcoming">Upcoming and current</option>
           <option value="past">Past</option>
+          <option value="cancelled">Cancelled</option>
           <option value="all">All</option>
         </select>
         <input type="text" id="filter-search" placeholder="Search by name, phone/email, booking ID, or date" style="min-width:280px;" oninput="renderBookingsView()">
@@ -488,8 +489,9 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" id="b-delete" onclick="deleteBooking()" style="display:none;color:var(--clay);">Delete booking</button>
+        <button type="button" class="btn" id="b-cancel" onclick="toggleBookingCancelled()" style="display:none;">Cancel booking</button>
         <div style="display:flex;gap:10px;margin-left:auto;">
-          <button type="button" class="btn" onclick="closeModal('booking-overlay')">Cancel</button>
+          <button type="button" class="btn" onclick="closeModal('booking-overlay')">Close</button>
           <button type="submit" class="btn btn-primary">Save booking</button>
         </div>
       </div>
@@ -784,7 +786,7 @@ function renderAll(){
 }
 
 function renderNavCounts(){
-  document.getElementById('nav-count-bookings').textContent = bookings.filter(b=>b.platform!=='By property').length;
+  document.getElementById('nav-count-bookings').textContent = bookings.filter(b=>!b.cancelled && b.platform!=='By property').length;
   document.getElementById('nav-count-properties').textContent = properties.length;
 }
 
@@ -810,7 +812,7 @@ function renderDashboard(){
   document.getElementById('today-heading').textContent = 'Dashboard';
   document.getElementById('today-sub').textContent = today.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric', year:'numeric'});
 
-  const visibleBookings = bookings.filter(b=>b.platform!=='By property');
+  const visibleBookings = bookings.filter(b=>!b.cancelled && b.platform!=='By property');
   const arrivingTomorrow = visibleBookings.filter(b=>b.checkIn===tomorrowISO);
   const arrivingToday = visibleBookings.filter(b=>b.checkIn===todayISO);
   const departingToday = visibleBookings.filter(b=>b.checkOut===todayISO);
@@ -979,7 +981,7 @@ function openStatModal(kind){
   const today = todayDate();
   const todayISO = fmtISO(today);
   const tomorrowISO = fmtISO(addDays(today,1));
-  const visibleBookings = bookings.filter(b=>b.platform!=='By property');
+  const visibleBookings = bookings.filter(b=>!b.cancelled && b.platform!=='By property');
   let list;
   if(kind==='tomorrow') list = visibleBookings.filter(b=>b.checkIn===tomorrowISO);
   else if(kind==='today-arr') list = visibleBookings.filter(b=>b.checkIn===todayISO);
@@ -1001,7 +1003,7 @@ function openCalendarDayModal(dateISO){
   const group = groups.find(g=>g.id===calProperty);
   const scopeIds = group ? group.propertyIds : [calProperty];
   const list = bookings
-    .filter(b=> scopeIds.includes(b.propertyId) && dateISO >= b.checkIn && dateISO < b.checkOut)
+    .filter(b=> !b.cancelled && scopeIds.includes(b.propertyId) && dateISO >= b.checkIn && dateISO < b.checkOut)
     .sort((a,b)=> a.guestName.localeCompare(b.guestName));
 
   const niceDate = new Date(dateISO+'T00:00:00').toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
@@ -1084,8 +1086,8 @@ function renderCalendarView(){
   const todayISO = fmtISO(todayDate());
 
   const propBookings = activeGroup
-    ? bookings.filter(b=>activeGroup.propertyIds.includes(b.propertyId))
-    : bookings.filter(b=>b.propertyId===calProperty);
+    ? bookings.filter(b=>!b.cancelled && activeGroup.propertyIds.includes(b.propertyId))
+    : bookings.filter(b=>!b.cancelled && b.propertyId===calProperty);
 
   document.getElementById('cal-grid').classList.toggle('grouped', !!activeGroup);
 
@@ -1140,6 +1142,7 @@ function openBookingModalForDate(propertyId, dateISO){
   document.getElementById('booking-form').reset();
   document.getElementById('b-id').value='';
   document.getElementById('b-delete').style.display='none';
+  document.getElementById('b-cancel').style.display='none';
   populatePropertySelects();
   document.getElementById('b-property').value = propertyId;
   document.getElementById('b-checkin').value = dateISO;
@@ -1208,14 +1211,15 @@ function renderBookingsView(){
   const dateTo = document.getElementById('filter-date-to').value;
   const todayISO = fmtISO(todayDate());
 
-  let list = bookings.filter(b=>b.platform!=='By property');
+  // Cancelled "By property" bookings are only listed under Cancelled, so they can still be restored.
+  let list = timeFilter==='cancelled' ? bookings.filter(b=>b.cancelled) : bookings.filter(b=>b.platform!=='By property');
   if(propFilter) list = list.filter(b=>b.propertyId===propFilter);
   if(platFilter) list = list.filter(b=>b.platform===platFilter);
   if(search) list = list.filter(b=>bookingSearchBlob(b).includes(search));
   if(dateFrom) list = list.filter(b=>b.checkOut > dateFrom);
   if(dateTo) list = list.filter(b=>b.checkIn <= dateTo);
-  if(timeFilter==='upcoming') list = list.filter(b=>b.checkOut >= todayISO);
-  if(timeFilter==='past') list = list.filter(b=>b.checkOut < todayISO);
+  if(timeFilter==='upcoming') list = list.filter(b=>!b.cancelled && b.checkOut >= todayISO);
+  if(timeFilter==='past') list = list.filter(b=>!b.cancelled && b.checkOut < todayISO);
 
   list.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
 
@@ -1235,7 +1239,7 @@ function renderBookingsView(){
           <div class="mono">${pseudoBookingId(b.id)}</div>
           <button type="button" class="btn btn-sm" style="margin-top:6px;" onclick="copyBookingDetails('${b.id}')">Copy details</button>
         </td>
-        <td>${esc(b.guestName)}${syncedTag}</td>
+        <td>${esc(b.guestName)}${syncedTag}${b.cancelled ? '<div class="booking-status" style="color:var(--clay);">Cancelled</div>' : ''}</td>
         <td>${esc(propertyName(b.propertyId))}</td>
         <td class="mono">${fmtNice(b.checkIn)}</td>
         <td class="mono">${fmtNice(b.checkOut)}</td>
@@ -1259,6 +1263,7 @@ function openBookingModal(){
   document.getElementById('booking-form').reset();
   document.getElementById('b-id').value='';
   document.getElementById('b-delete').style.display='none';
+  document.getElementById('b-cancel').style.display='none';
   populatePropertySelects();
   toggleAgencyField();
   resetScanStatus();
@@ -1268,7 +1273,7 @@ function openBookingModal(){
 function editBooking(id){
   const b = bookings.find(x=>x.id===id);
   if(!b) return;
-  document.getElementById('booking-modal-title').textContent = 'Edit booking';
+  document.getElementById('booking-modal-title').textContent = b.cancelled ? 'Cancelled booking' : 'Edit booking';
   populatePropertySelects();
   document.getElementById('b-id').value = b.id;
   document.getElementById('b-property').value = b.propertyId;
@@ -1281,9 +1286,18 @@ function editBooking(id){
   document.getElementById('b-agency').value = b.agency || '';
   document.getElementById('b-notes').value = b.notes || '';
   document.getElementById('b-delete').style.display='';
+  document.getElementById('b-cancel').style.display='';
+  document.getElementById('b-cancel').textContent = b.cancelled ? 'Restore booking' : 'Cancel booking';
   toggleAgencyField();
   resetScanStatus();
   document.getElementById('booking-overlay').classList.add('open');
+}
+
+function bookingConflicts(data){
+  return bookings.filter(b=>
+    !b.cancelled && b.propertyId===data.propertyId && b.id!==data.id &&
+    data.checkIn < b.checkOut && data.checkOut > b.checkIn
+  );
 }
 
 let savingBooking = false;
@@ -1310,10 +1324,8 @@ async function saveBooking(e){
     notes: document.getElementById('b-notes').value.trim(),
   };
 
-  const conflicts = bookings.filter(b=>
-    b.propertyId===data.propertyId && b.id!==data.id &&
-    data.checkIn < b.checkOut && data.checkOut > b.checkIn
-  );
+  const isCancelled = bookings.some(b=>b.id===data.id && b.cancelled);
+  const conflicts = isCancelled ? [] : bookingConflicts(data);
   if(conflicts.length>0){
     openDoubleBookingWarning(data, conflicts);
     return;
@@ -1371,6 +1383,26 @@ async function confirmDoubleBooking(){
   pendingBookingData = null;
   closeModal('double-booking-overlay');
   if(data) await commitBookingSave(data);
+}
+
+// Cancelling keeps the booking on record but frees its dates. Restoring puts it back.
+async function toggleBookingCancelled(){
+  const b = bookings.find(x=>x.id===document.getElementById('b-id').value);
+  if(!b || savingBooking) return;
+  const cancelled = !b.cancelled;
+  if(cancelled){
+    if(!confirm(`Cancel the booking for ${b.guestName}? Its dates will be free again. You can restore it later from Bookings > Cancelled.`)) return;
+  } else {
+    const conflicts = bookingConflicts(b);
+    if(conflicts.length>0){ openDoubleBookingWarning({...b, cancelled:false}, conflicts); return; }
+  }
+  savingBooking = true;
+  try{
+    if(!await storageSet('bookings', bookings.map(x=>x.id===b.id ? {...x, cancelled, updatedAt:new Date().toISOString()} : x))) return;
+  } finally { savingBooking = false; }
+  closeModal('booking-overlay');
+  renderAll();
+  showToast(cancelled ? 'Booking cancelled' : 'Booking restored');
 }
 
 async function deleteBooking(){
