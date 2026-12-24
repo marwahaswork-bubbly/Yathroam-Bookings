@@ -334,7 +334,7 @@
       <div class="topbar">
         <div>
           <h1 class="display">Calendar</h1>
-          <p class="sub">Month view of stays, per property — click a date to add or open a booking.</p>
+          <p class="sub">Month view of stays, per property — click a date to see its bookings.</p>
         </div>
         <select id="cal-property" onchange="onCalPropertyChange()" style="min-width:220px;"></select>
       </div>
@@ -553,6 +553,7 @@
     <p class="sub" id="stat-modal-sub" style="margin:-12px 0 16px;font-size:12px;color:var(--ink-soft);"></p>
     <div class="stat-table-wrap" id="stat-modal-body"></div>
     <div class="modal-actions" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" id="stat-modal-add" style="display:none;">+ New booking</button>
       <button type="button" class="btn" onclick="closeModal('stat-overlay')">Close</button>
     </div>
   </div>
@@ -988,6 +989,7 @@ function openStatModal(kind){
 
   list = list.slice().sort((a,b)=> a.checkIn.localeCompare(b.checkIn) || a.guestName.localeCompare(b.guestName));
 
+  document.getElementById('stat-modal-add').style.display = 'none';
   document.getElementById('stat-modal-title').textContent = STAT_CONFIG[kind] || 'Bookings';
   document.getElementById('stat-modal-sub').textContent = `${list.length} booking${list.length===1?'':'s'}`;
   document.getElementById('stat-modal-body').innerHTML = renderBookingRowsTable(list);
@@ -1003,6 +1005,9 @@ function openCalendarDayModal(dateISO){
     .sort((a,b)=> a.guestName.localeCompare(b.guestName));
 
   const niceDate = new Date(dateISO+'T00:00:00').toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  const addBtn = document.getElementById('stat-modal-add');
+  addBtn.style.display = '';
+  addBtn.onclick = ()=>{ closeModal('stat-overlay'); openBookingModalForDate(scopeIds[0], dateISO); };
   document.getElementById('stat-modal-title').textContent = niceDate;
   document.getElementById('stat-modal-sub').textContent = `${list.length} booking${list.length===1?'':'s'}`;
   document.getElementById('stat-modal-body').innerHTML = renderBookingRowsTable(list);
@@ -1081,7 +1086,6 @@ function renderCalendarView(){
   const propBookings = activeGroup
     ? bookings.filter(b=>activeGroup.propertyIds.includes(b.propertyId))
     : bookings.filter(b=>b.propertyId===calProperty);
-  const clickProperty = activeGroup ? activeGroup.propertyIds[0] : calProperty;
 
   document.getElementById('cal-grid').classList.toggle('grouped', !!activeGroup);
 
@@ -1093,11 +1097,10 @@ function renderCalendarView(){
     const dayBookings = propBookings.filter(b=> cellISO >= b.checkIn && cellISO < b.checkOut);
     const isToday = cellISO===todayISO;
     let innerHtml = '';
-    let clickBookingId = 'null';
     if(activeGroup){
       innerHtml = `<div class="cal-bars">${dayBookings.map(b=>{
         const unit = activeGroup.shortLabel(propertyName(b.propertyId));
-        return `<div class="cal-chip" style="background:${PLATFORM_COLORS[b.platform]||PLATFORM_COLORS['Other']};" title="${esc(unit)} — ${esc(b.guestName)} (${esc(b.platform)})" onclick="event.stopPropagation(); editBooking('${b.id}')">${esc(unit)}: ${esc(b.guestName)}</div>`;
+        return `<div class="cal-chip" style="background:${PLATFORM_COLORS[b.platform]||PLATFORM_COLORS['Other']};" title="${esc(unit)} — ${esc(b.guestName)} (${esc(b.platform)})">${esc(unit)}: ${esc(b.guestName)}</div>`;
       }).join('')}</div>`;
     } else {
       const booking = dayBookings[0];
@@ -1108,13 +1111,9 @@ function renderCalendarView(){
         const roundClass = (isStart?'round-l ':'')+(isEnd?'round-r':'');
         const label = isStart ? esc(booking.guestName) : '';
         innerHtml = `<div class="cal-bar ${roundClass}" style="background:${PLATFORM_COLORS[booking.platform]||PLATFORM_COLORS['Other']};" title="${esc(booking.guestName)} — ${esc(booking.platform)}">${label}</div>`;
-        clickBookingId = `'${booking.id}'`;
       }
     }
-    const cellClick = (activeGroup && activeGroup.id==='group:all' && dayBookings.length>0)
-      ? `openCalendarDayModal('${cellISO}')`
-      : `onCalCellClick('${cellISO}', ${clickBookingId}, '${clickProperty}')`;
-    html += `<div class="cal-cell ${inMonth?'':'other-month'} ${isToday?'is-today':''}" onclick="${cellClick}">
+    html += `<div class="cal-cell ${inMonth?'':'other-month'} ${isToday?'is-today':''}" onclick="openCalendarDayModal('${cellISO}')">
       <span class="cal-daynum">${cellDate.getDate()}</span>
       ${innerHtml}
     </div>`;
@@ -1134,10 +1133,6 @@ function calGoToday(){
   calMonth = todayDate();
   calMonth.setDate(1);
   renderCalendarView();
-}
-function onCalCellClick(dateISO, bookingId, propertyId){
-  if(bookingId){ editBooking(bookingId); return; }
-  openBookingModalForDate(propertyId || calProperty, dateISO);
 }
 function openBookingModalForDate(propertyId, dateISO){
   if(properties.length===0){ showToast('Add a property first'); setView('properties'); return; }
