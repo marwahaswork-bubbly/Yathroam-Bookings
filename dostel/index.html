@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dosthel bookings</title>
-<meta name="claude:search" content="Hostel booking desk. Shows guests arriving today and tomorrow, staying now and leaving today, plus a month calendar of how many dorm beds, double rooms and duplex rooms are sold each night. Staff add, edit, search and delete bookings. Staff also add or delete the beds and rooms on sale. Dark green and cream, works on phone and desktop. Also a reservation calendar or front desk planner.">
+<title>Dostel bookings</title>
+<meta name="claude:search" content="Hostel booking desk. Shows guests arriving today and tomorrow, staying now and leaving today, plus a month calendar of how many dorm beds, double rooms and duplex rooms are sold each night, where choosing a date opens its bookings. Staff add, edit, search and delete bookings. Staff also add or delete the beds and rooms on sale. Dark green and cream, works on phone and desktop. Also a reservation calendar or front desk planner.">
 <meta name="theme-color" content="#12382a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312382a'/%3E%3Cpath d='M10 7h6a9 9 0 0 1 0 18h-6z' fill='%23fbf5e3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,13 +75,11 @@ main{padding-block:28px 56px}
 
 .bar select{width:auto;font-weight:600;font-size:18px;min-height:48px}
 .bar h2{font-size:22px;min-width:7.6em;text-align:center}
-.cal{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.grid span{text-align:center;color:var(--mute);font-size:14px}
-.grid button{border:1px solid var(--line);background:none;border-radius:10px;min-height:84px;padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.grid>span{text-align:center;color:var(--mute);font-size:14px}
+.grid button{border:1px solid var(--line);background:none;border-radius:10px;min-height:104px;padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
 .grid button:hover{border-color:var(--mute)}
 .grid .now{background:var(--today)}
-.grid button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:0}
 .grid em{font-style:normal;font-weight:600;font-size:17px}
 .grid b{font-weight:500;font-size:15px;white-space:nowrap}
 .pips i i{display:block;margin:0}
@@ -90,9 +88,17 @@ main{padding-block:28px 56px}
 .grid .full.dorm,.pips i.dorm{background:var(--dorm)}.grid .full.double,.pips i.double{background:var(--double)}.grid .full.duplex,.pips i.duplex{background:var(--duplex)}
 .grid .full{color:#fff;border-color:transparent}.grid .full .pips i[class]{background:#ffffffb0}
 .grid .over{background:var(--bad);color:var(--bg)}
-.side{background:var(--soft);border-radius:14px;padding:18px 14px 14px}
-.side>p{margin:4px 0 6px;font-size:17px}
-.side .btn{width:100%;margin-top:12px}
+.date{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}
+.line{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 8px}
+.line small{font-size:13px;width:78px}.line .pips{grid-column:2;margin:3px 0}.line .pips:first-child{grid-column:1/-1}
+.key{display:none;gap:14px;font-size:14px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.grid .full.all{background:var(--green)}
+#day{padding:20px;width:min(560px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 48px);margin:auto;border-radius:16px}
+#day .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#day h3{font-size:16px;font-weight:600;margin:16px 0 0}
+#day .sold{grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin:0}
+#day .sold div{color:#fff;border-radius:10px;padding:9px 12px;font-size:15px}#day .sold b{font-size:20px}
+#day .stay{background:var(--bg)}#day .btn.main{width:100%;margin-top:16px;background:var(--green);color:var(--cream)}
 .sold{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .sold button{border:0;border-radius:12px;color:#fff;text-align:left;padding:12px 14px;font-weight:500}
 .sold b{font-size:26px;font-weight:600;line-height:1.1;display:block}
@@ -159,7 +165,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
   nav button{flex:1 1 auto;min-height:46px;padding:0 4px;font-size:15px}
   main{padding-top:20px}
   h1{font-size:25px}
-  .cal,.units{grid-template-columns:minmax(0,1fr);gap:20px}.grid{gap:4px}.grid button{min-height:66px;padding:5px}.grid b{font-size:14px}.pips{gap:2px}.pips i{height:6px}.sold button{padding:10px}.sold b{font-size:22px}
+  .units{grid-template-columns:minmax(0,1fr);gap:20px}.grid{gap:4px}.grid button{min-height:80px;padding:5px}.line small{display:none}.line .pips{grid-column:1/-1}.key{display:flex}.grid b{font-size:14px}.pips{gap:2px}.pips i{height:6px}.sold button{padding:10px}.sold b{font-size:22px}
   .item{grid-template-columns:minmax(0,1fr) auto}
   .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters input{grid-column:1/-1}.filters select{width:100%}
   dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
@@ -174,7 +180,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="logo">Dosthel</div>
+  <div class="logo">Dostel</div>
   <nav aria-label="Main">
     <button data-view="dashboard">Dashboard</button>
     <button data-view="calendar">Calendar</button>
@@ -195,15 +201,20 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
     <label class="f">Check-out<input type="date" id="f-out"></label>
   </div>
   <div id="f-qty"></div>
-  <label class="f">Number of pax<input type="number" id="f-pax" min="1" max="99" inputmode="numeric"></label>
+  <div class="two">
+    <label class="f">Contact number<input type="tel" id="f-phone" autocomplete="off" maxlength="40"></label>
+    <label class="f">Number of pax<input type="number" id="f-pax" min="1" max="99" inputmode="numeric"></label>
+  </div>
   <label class="f">Notes<textarea id="f-notes" maxlength="4000" rows="4"></textarea></label>
   <p id="error" role="alert" hidden></p>
   <div class="end">
     <button type="button" class="btn bad" id="f-del">Delete</button>
+    <a class="btn" id="f-call" hidden>Call</a>
     <button class="btn main" id="f-save">Save booking</button>
   </div>
 </form>
 </dialog>
+<dialog id="day" aria-labelledby="day-title"><div class="top"><h2 id="day-title"></h2><button type="button" class="btn icon" data-close aria-label="Close">×</button></div><div id="day-body"></div></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script>
@@ -237,7 +248,7 @@ let col = null, roomsDoc = null, all = [], fresh = false;
 const got = {bookings:false, rooms:false};
 const whole = (v, max) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
 function clean(id, d) {
-  const b = {id, guest:String(d.guest ?? ''), checkIn:String(d.checkIn), checkOut:String(d.checkOut), pax:whole(d.pax,99) || 1, notes:String(d.notes ?? '')};
+  const b = {id, guest:String(d.guest ?? ''), phone:String(d.phone ?? ''), checkIn:String(d.checkIn), checkOut:String(d.checkOut), pax:whole(d.pax,99) || 1, notes:String(d.notes ?? '')};
   TYPES.forEach(t => b[t.id] = whole(d[t.id], 99));
   return isDate(b.checkIn) && isDate(b.checkOut) && b.checkOut > b.checkIn ? b : null;
 }
@@ -276,11 +287,11 @@ const failed = e => e?.code === 'quota_exceeded' ? 'Storage is full. Delete some
   : e?.code === 'invalid_argument' ? 'You have view-only access, so this was not saved.' : 'Not saved. Check your connection and try again.';
 
 /* ---------- views ---------- */
-let view = 'dashboard', day = today(), month = day.slice(0,7), drawnOn = day, type = 'dorm', query = '', when = 'upcoming', only = '';
+let view = 'dashboard', day = today(), month = day.slice(0,7), drawnOn = day, type = 'all', query = '', when = 'upcoming', only = '';
 const tags = b => `<div class="rooms">${TYPES.filter(t => b[t.id]).map(t => `<span class="tag ${t.id}">${plural(b[t.id], t.unit)}</span>`).join('')}</div>`;
 const pips = (n, cap) => cap > 8 ? `<div class="pips"><i style="overflow:hidden"><i class="on" style="height:100%;width:${Math.min(100, n/cap*100)}%"></i></i></div>` : `<div class="pips">${Array.from({length:cap}, (_,i) => `<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
 const byIn = (a,b) => a.checkIn.localeCompare(b.checkIn) || a.guest.localeCompare(b.guest);
-const card = (b, line) => `<button class="stay" data-edit="${esc(b.id)}"><strong>${esc(b.guest)}</strong>${tags(b)}<small>${line}, ${b.pax} pax</small>${b.notes ? `<small>${esc(b.notes.length > 90 ? b.notes.slice(0,90)+'…' : b.notes)}</small>` : ''}</button>`;
+const card = (b, line) => `<button class="stay" data-edit="${esc(b.id)}"><strong>${esc(b.guest)}</strong>${tags(b)}<small>${line}, ${b.pax} pax</small>${b.phone ? `<small>${esc(b.phone)}</small>` : ''}${b.notes ? `<small>${esc(b.notes.length > 90 ? b.notes.slice(0,90)+'…' : b.notes)}</small>` : ''}</button>`;
 
 function dashboard() {
   const t = today(), tm = add(t,1), bs = [...all].sort(byIn);
@@ -295,35 +306,46 @@ function dashboard() {
   <div class="board">${lanes.map(([name, list, none, line]) => `<section class="lane"><div><h2>${name}</h2><b>${list.length}</b></div>${list.map(b => card(b, line(b))).join('') || `<p class="none">${none}</p>`}</section>`).join('')}</div>`;
 }
 
+const shown = () => type==='all' ? TYPES : [typeOf(type)];
+// Past nights keep the count they had, even if rooms were deleted since.
+const count = (t, d) => { const n = sold(t.id,d); return {t, n, cap: d < today() ? Math.max(t.cap,n) : t.cap}; };
 function calendar() {
-  const T = typeOf(type), t = today(), first = month+'-01', [y,m] = month.split('-').map(Number), n = new Date(Date.UTC(y,m,0)).getUTCDate();
-  const lead = (new Date(num(first)*864e5).getUTCDay()+6) % 7;
+  const now = today(), first = month+'-01', [y,m] = month.split('-').map(Number), n = new Date(Date.UTC(y,m,0)).getUTCDate();
+  const lead = (new Date(num(first)*864e5).getUTCDay()+6) % 7, every = type==='all';
   const cells = Array.from({length:n}, (_,i) => {
-    const d = add(first,i), s = sold(type,d), cap = d < t ? Math.max(T.cap,s) : T.cap, cls = s > cap ? 'over' : s && s === cap ? 'full '+type : d===t ? 'now' : '';
-    return `<button data-day="${d}" class="${cls}" aria-pressed="${d===day}"${i===0 ? ` style="grid-column-start:${lead+1}"` : ''} aria-label="${long(d)}, ${s} of ${cap} ${T.pick.toLowerCase()} sold"><em>${i+1}</em><div><b>${!s ? '' : s === cap ? 'Full' : s+'/'+cap}</b>${pips(s,cap).replaceAll('"on"', `"${type}"`)}</div></button>`;
+    const d = add(first,i), cs = shown().map(t => count(t,d)), s = cs.reduce((a,c) => a+c.n, 0), cap = cs.reduce((a,c) => a+c.cap, 0);
+    const over = cs.some(c => c.n > c.cap), full = s && s >= cap, cls = [over ? 'over' : full ? 'full '+type : '', d===now ? 'now' : ''].join(' ');
+    const total = !s ? '' : full && !over ? 'Full' : s+'/'+cap;
+    return `<button data-day="${d}" class="${cls}"${i===0 ? ` style="grid-column-start:${lead+1}"` : ''} aria-label="${long(d)}, ${cs.map(c => `${c.n} of ${c.cap} ${c.t.pick.toLowerCase()} sold`).join(', ')}">
+      <span class="date"><em>${i+1}</em><b>${total}</b></span><div>${cs.map(c => `<div class="line">${every ? `<small>${c.t.name} ${c.n}/${c.cap}</small>` : ''}${pips(c.n,c.cap).replaceAll('"on"', `"${c.t.id}"`)}</div>`).join('')}</div></button>`;
   }).join('');
-  const s = sold(type,day), here = all.filter(b => b[type] && stays(b,day)).sort(byIn), out = all.filter(b => b[type] && b.checkOut===day).sort(byIn);
-  return `<div class="head"><div class="bar"><select id="cal-type" aria-label="Show calendar for">${TYPES.map(x => `<option value="${x.id}"${x.id===type?' selected':''}>${x.name}</option>`).join('')}</select>
-    <button class="btn icon" data-step="-1" aria-label="Previous month">‹</button><h2>${fmt(first,{month:'long',year:'numeric'})}</h2><button class="btn icon" data-step="1" aria-label="Next month">›</button><button class="btn" data-today>Today</button></div></div>
-  <div class="cal"><div class="grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<span aria-hidden="true">${d}</span>`).join('')}${cells}</div>
-  <section class="side"><h2>${long(day)}</h2><p>${T.pick}: ${s} sold, ${s > T.cap && day >= t ? `overbooked by ${s-T.cap}` : `${Math.max(0,T.cap-s)} free`}</p>
-    ${here.map(b => card(b, b.checkIn===day ? `Arrives this day, until ${short(b.checkOut)}` : `${short(b.checkIn)} to ${short(b.checkOut)}`)).join('')}${out.map(b => card(b, 'Leaves this day')).join('')}
-    ${here.length || out.length ? '' : `<p class="none">Nothing booked for this night</p>`}
-    <button class="btn" data-add="${day}">Add booking for this date</button></section></div>`;
+  const key = every ? `<p class="key">${TYPES.map(t => `<span><i class="${t.id}"></i>${t.name}</span>`).join('')}</p>` : '';
+  return `<div class="head"><div class="bar"><select id="cal-type" aria-label="Show calendar for">${[{id:'all',name:'All units'},...TYPES].map(x => `<option value="${x.id}"${x.id===type?' selected':''}>${x.name}</option>`).join('')}</select>
+    <button class="btn icon" data-step="-1" aria-label="Previous month">‹</button><h2>${fmt(first,{month:'long',year:'numeric'})}</h2><button class="btn icon" data-step="1" aria-label="Next month">›</button><button class="btn" data-today>Today</button></div>${key}</div>
+  <div class="grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<span aria-hidden="true">${d}</span>`).join('')}${cells}</div>`;
 }
+function drawDay() { // the pop-up: every booking of the chosen date, for the units chosen in the dropdown
+  const has = b => shown().some(t => b[t.id]), here = all.filter(b => has(b) && stays(b,day)).sort(byIn), out = all.filter(b => has(b) && b.checkOut===day).sort(byIn);
+  $('day-title').textContent = long(day);
+  $('day-body').innerHTML = `<div class="sold">${shown().map(t => { const c = count(t,day); return `<div class="${t.id}">${t.name}<b>${c.n} of ${c.cap}</b><small>${c.n > c.cap ? `Overbooked by ${c.n-c.cap}` : `${c.cap-c.n} free`}</small></div>`; }).join('')}</div>
+    <h3>Staying this night</h3>${here.map(b => card(b, b.checkIn===day ? `Arrives this day, until ${short(b.checkOut)}` : `${short(b.checkIn)} to ${short(b.checkOut)}`)).join('') || '<p class="none">No bookings for this night</p>'}
+    ${out.length ? `<h3>Leaving this day</h3>${out.map(b => card(b, `Stayed since ${short(b.checkIn)}`)).join('')}` : ''}
+    <button class="btn main" data-add="${day}">Add booking for this date</button>`;
+}
+function openDay(d) { day = d; drawDay(); $('day').showModal(); $('day').scrollTop = 0; }
 
 function listItems() {
   const t = today(), q = query.trim().toLowerCase();
-  const list = all.filter(b => (when==='all' || (when==='past' ? b.checkOut < t : b.checkOut >= t)) && (!only || b[only]) && (!q || (b.guest+' '+b.notes).toLowerCase().includes(q))).sort(byIn);
+  const list = all.filter(b => (when==='all' || (when==='past' ? b.checkOut < t : b.checkOut >= t)) && (!only || b[only]) && (!q || (b.guest+' '+b.phone+' '+b.notes).toLowerCase().includes(q) || (/^[\d\s+()-]{3,}$/.test(q) && b.phone.replace(/\D/g,'').includes(q.replace(/\D/g,''))))).sort(byIn);
   if (when==='past') list.reverse();
   if (!list.length) return all.length ? `<div class="empty"><h2>No matching bookings</h2><p>Try another search or filter.</p></div>`
     : `<div class="empty"><h2>No bookings yet</h2><p>Add your first guest and they will show up on the dashboard and calendar.</p><button class="btn main" data-new>New booking</button></div>`;
   return `<div class="list">${list.map(b => `<button class="item" data-edit="${esc(b.id)}"><strong>${esc(b.guest)}</strong>${tags(b)}
-    <span>${short(b.checkIn)} to ${short(b.checkOut)}</span><span class="m">${plural(num(b.checkOut)-num(b.checkIn),'night')}, ${b.pax} pax</span></button>`).join('')}</div>`;
+    <span>${short(b.checkIn)} to ${short(b.checkOut)}</span><span class="m">${plural(num(b.checkOut)-num(b.checkIn),'night')}, ${b.pax} pax${b.phone ? '<br>'+esc(b.phone) : ''}</span></button>`).join('')}</div>`;
 }
 function bookings() {
   const opt = (v, l, cur) => `<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
-  return `<div class="head"><h1>Bookings</h1></div><div class="filters"><input type="search" id="q" placeholder="Search name or notes" aria-label="Search bookings" value="${esc(query)}">
+  return `<div class="head"><h1>Bookings</h1></div><div class="filters"><input type="search" id="q" placeholder="Search name, number or notes" aria-label="Search bookings" value="${esc(query)}">
   <select id="when" aria-label="Dates">${opt('upcoming','Current and upcoming',when)}${opt('past','Past',when)}${opt('all','All dates',when)}</select>
   <select id="only" aria-label="Room type">${opt('','All types',only)}${TYPES.map(t => opt(t.id,t.name,only)).join('')}</select></div><div id="items">${listItems()}</div>`;
 }
@@ -361,7 +383,7 @@ function cutRoom(t, i) {
   saveRooms(t, t.units.filter((_,j) => j !== i), `${name} deleted`, () => { if (!t.units.includes(name)) { const u = [...t.units]; u.splice(i,0,name); saveRooms(t, u, `${name} restored`); } });
 }
 function render() {
-  drawnOn = today();
+  drawnOn = today(); if ($('day').open) drawDay();
   document.querySelectorAll('nav button').forEach(b => b.dataset.view===view ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
   if (view==='bookings' && $('items')) { $('items').innerHTML = listItems(); return; } // keeps the search box focused
   // Keep keyboard focus where it was when a redraw replaces the calendar.
@@ -389,7 +411,7 @@ function drawQty(want) {
 }
 function fill(v) {
   $('dlg-title').textContent = editing ? 'Edit booking' : 'New booking';
-  $('f-guest').value = v.guest; $('f-in').value = lastIn = v.checkIn; $('f-out').value = v.checkOut; $('f-pax').value = v.pax; $('f-notes').value = v.notes;
+  $('f-guest').value = v.guest; $('f-in').value = lastIn = v.checkIn; $('f-out').value = v.checkOut; $('f-pax').value = v.pax; $('f-phone').value = v.phone || ''; callLink(); $('f-notes').value = v.notes;
   if (isDate(v.checkIn)) $('f-out').min = add(v.checkIn,1);
   $('f-del').hidden = !editing; $('error').hidden = true; drawQty(v);
   if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0;
@@ -399,7 +421,9 @@ function openForm(b, from = today()) {
   fill(b || {guest:'', checkIn:from, checkOut:add(from,1), pax:'', notes:''});
   if (!b) $('f-guest').focus();
 }
-const formValues = () => ({guest:$('f-guest').value, checkIn:$('f-in').value, checkOut:$('f-out').value, pax:$('f-pax').value, notes:$('f-notes').value, ...picked()});
+const callLink = () => { const n = $('f-phone').value.replace(/[^\d+]/g,''); $('f-call').hidden = n.length < 5; $('f-call').href = 'tel:'+n; };
+$('f-phone').oninput = callLink;
+const formValues = () => ({guest:$('f-guest').value, checkIn:$('f-in').value, checkOut:$('f-out').value, pax:$('f-pax').value, phone:$('f-phone').value, notes:$('f-notes').value, ...picked()});
 $('f-in').onchange = () => {
   const a = $('f-in').value; if (!isDate(a)) return;
   const nights = isDate($('f-out').value) && isDate(lastIn) ? Math.max(1, num($('f-out').value)-num(lastIn)) : 1;
@@ -417,7 +441,7 @@ async function write(job) { // one write at a time; the form stays open until it
 const body = ({id, ...b}) => b;
 $('form').onsubmit = async e => {
   e.preventDefault();
-  const v = formValues(), b = {...v, guest:v.guest.trim(), notes:v.notes.trim(), pax:Math.floor(Number(v.pax))};
+  const v = formValues(), b = {...v, guest:v.guest.trim(), phone:v.phone.trim(), notes:v.notes.trim(), pax:Math.floor(Number(v.pax))};
   const datesOk = isDate(b.checkIn) && isDate(b.checkOut) && b.checkOut > b.checkIn;
   // Notes or names on a stay that already exists can always be corrected.
   const same = editing && ['checkIn','checkOut',...TYPES.map(t => t.id)].every(k => b[k] === editing[k]);
@@ -433,9 +457,12 @@ $('f-del').onclick = async () => {
   const b = editing;
   if (await write(() => col.doc(b.id).delete())) { $('dlg').close(); toast(`Deleted ${b.guest}'s booking`, () => write(() => col.doc(b.id).set(body(b)))); }
 };
+$('day').addEventListener('close', () => { document.body.append($('toast')); $('day-body').textContent = ''; });
+$('day').addEventListener('click', e => { if (e.target === $('day')) $('day').close(); });
 let toastTimer;
 function toast(msg, undo) {
   const t = $('toast'), btn = t.lastElementChild;
+  ($('day').open ? $('day') : document.body).append(t); // anything outside an open pop-up cannot be tapped
   t.firstElementChild.textContent = msg; btn.hidden = !undo; btn.onclick = () => { t.hidden = true; undo(); };
   t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undo ? 8000 : 3500);
 }
@@ -446,14 +473,14 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.view) show(d.view);
   else if ('new' in d) openForm(null);
-  else if ('close' in d) $('dlg').close();
+  else if ('close' in d) b.closest('dialog').close();
   else if (d.edit) { const x = all.find(x => x.id===d.edit); if (x) openForm(x); }
   else if (d.add) openForm(null, d.add);
   else if (d.cut) cutRoom(typeOf(d.cut), +d.i);
   else if (d.type) { type = d.type; day = today(); month = day.slice(0,7); show('calendar'); }
-  else if (d.day) { day = d.day; render(); }
+  else if (d.day) openDay(d.day);
   else if ('today' in d) { day = today(); month = day.slice(0,7); render(); }
-  else if (d.step) { month = (+d.step > 0 ? add(month+'-28',7) : add(month+'-01',-1)).slice(0,7); day = month===today().slice(0,7) ? today() : month+'-01'; render(); }
+  else if (d.step) { month = (+d.step > 0 ? add(month+'-28',7) : add(month+'-01',-1)).slice(0,7); render(); }
 });
 $('main').addEventListener('submit', e => { e.preventDefault(); addRoom(typeOf(e.target.dataset.grow)); });
 $('main').addEventListener('input', e => { if (e.target.id==='q') { query = e.target.value; render(); } });
@@ -469,10 +496,11 @@ document.addEventListener('visibilitychange', wake); setInterval(wake, 60000);
 
 /* ---------- start; a page update puts back whatever was open ---------- */
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({view, type, day, month, form:$('dlg').open ? {editing, values:formValues()} : null}));
+hot?.snapshot?.(() => ({view, type, day, month, dayOpen:$('day').open, form:$('dlg').open ? {editing, values:formValues()} : null}));
 const start = (s = {}) => {
-  if (typeOf(s.type)) ({type, day, month} = s);
+  if (s.month && (s.type==='all' || typeOf(s.type))) ({type, day, month} = s);
   show(VIEWS.includes(s.view) ? s.view : VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard');
+  if (s.dayOpen) openDay(day);
   if (s.form) { editing = s.form.editing; fill(s.form.values); }
 };
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
