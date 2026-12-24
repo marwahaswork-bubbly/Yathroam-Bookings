@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dosthel bookings</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc52e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc52e'/%3E%3Cpath d='M10 7h6a9 9 0 0 1 0 18h-6z' fill='%23231a35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#17121f);
+  --panel:light-dark(#ffffff,#221b2d);
+  --soft:light-dark(#f5f2f8,#2b2338);
+  --ink:light-dark(#231a35,#f4effa);
+  --mute:light-dark(#645a75,#b5a9c6);
+  --line:light-dark(#ded7e6,#40364f);
+  --sun:#ffc52e; --on-sun:#231a35;
+  --today:light-dark(#fff3cd,#453a1c);
+  --bad:light-dark(#b3201c,#ff9b92);
+  --duplex:#c43a22; --double:#1f5fbf; --dorm:#6b3fa0;
+  --nav:0px;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Outfit,system-ui,sans-serif;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:600}
+h2{font-size:20px;line-height:1.2;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--double);outline-offset:2px}
+.wrap{max-width:1280px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left))}
+
+/* header */
+header{background:var(--sun);color:var(--on-sun);padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
+.logo{font-size:25px;font-weight:700;letter-spacing:-.02em}
+nav{display:flex;gap:4px;margin-right:auto}
+nav button{background:none;border:0;border-radius:9px;min-height:44px;padding:0 16px;font-weight:500}
+nav button[aria-current=page]{background:var(--on-sun);color:#fff}
+
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:0 16px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.main{background:#231a35;color:#fff;border-color:#231a35}
+form .btn.main,.empty .btn.main{background:var(--sun);color:var(--on-sun);border-color:var(--sun)}
+.btn.bad{color:var(--bad)}
+.btn.icon{width:44px;padding:0;font-size:20px}
+
+/* sync strip */
+#sync{background:var(--soft);font-size:15px}
+#sync .wrap{display:flex;align-items:center;gap:8px 14px;padding-block:8px;flex-wrap:wrap}
+#sync p{flex:1 1 150px}
+#sync.err p{color:var(--bad)}
+#sync .btn{min-height:40px}
+
+main{padding-block:28px 56px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.sub{color:var(--mute);margin-top:4px}
+
+/* dashboard */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
+.lane{background:var(--soft);border-radius:14px;padding:16px 12px 12px;min-height:260px}
+.lane>div:first-child{display:flex;align-items:end;justify-content:space-between;gap:8px;padding:0 4px 12px}
+.lane b{font-size:42px;line-height:.9;font-weight:600}
+.lane .none{color:var(--mute);padding:4px}
+.stay{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.stay:hover{border-color:var(--mute)}
+.stay strong{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.stay small{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.rooms{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{color:#fff;border-radius:5px;padding:1px 7px;font-size:14px;font-weight:500;white-space:nowrap}
+.duplex{background:var(--duplex)}.double{background:var(--double)}.dorm{background:var(--dorm)}
+
+/* calendar */
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:none;min-height:42px;padding:0 16px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=date]{min-height:44px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.chart{--c:50px;--name:104px;width:max-content;min-width:100%}
+.row{display:flex;border-top:1px solid var(--line);position:relative}
+.row:first-child{border-top:0}
+.row.gap{border-top:3px solid var(--ink)}
+.name{position:sticky;left:0;z-index:3;width:var(--name);flex:none;background:var(--panel);display:flex;align-items:center;gap:8px;padding:0 10px;font-weight:500;border-right:1px solid var(--line);white-space:nowrap}
+.name i{width:10px;height:10px;border-radius:3px;flex:none}
+.cells{display:flex;position:relative;flex:none}
+.cells>button{width:var(--c);flex:none;border:0;border-right:1px solid var(--line);background:none;padding:0;border-radius:0}
+.cells>button:hover{background:var(--soft)}
+.cells>button.now{background:var(--today)}
+.cells>button:focus-visible{outline-offset:-3px}
+.days button{padding:7px 0;font-size:18px;font-weight:600;line-height:1.15}
+.days small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.cells>.stick{position:absolute;height:32px;width:auto;border:0;border-radius:7px;color:#fff;font-size:14px;font-weight:500;text-align:left;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
+.cells>.stick:hover{filter:brightness(1.12)}
+.cells>.stick.duplex{background:var(--duplex)}.cells>.stick.double{background:var(--double)}.cells>.stick.dorm{background:var(--dorm)}
+.clash .name{color:var(--bad)}
+.hint{color:var(--mute);font-size:15px;margin-top:10px}
+
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.week button{border:1px solid var(--line);background:none;border-radius:10px;padding:8px 0;font-size:20px;font-weight:600;line-height:1.2}
+.week small{display:block;font-size:13px;font-weight:400}
+.week .now{background:var(--today)}
+.week button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.daylist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;align-items:start}
+.daylist h2{margin-bottom:8px}
+.slot{display:grid;grid-template-columns:84px minmax(0,1fr);border-top:1px solid var(--line);align-items:center;min-height:58px}
+.slot>span{font-weight:500}
+.slot button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;width:100%;min-height:44px}
+.slot button:hover{background:var(--soft)}
+.slot button.on{color:#fff;margin-block:5px}
+.slot button.on.duplex{background:var(--duplex)}.slot button.on.double{background:var(--double)}.slot button.on.dorm{background:var(--dorm)}
+.slot button strong{display:block;font-weight:600;overflow-wrap:anywhere}
+.slot button small{font-size:14px}
+.free{color:var(--mute)}
+
+/* bookings */
+.filters{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:16px}
+.list{border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr);gap:4px 16px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 8px}
+.item:hover{background:var(--soft)}
+.item strong{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.item .rooms{margin:0}
+.item span.m{color:var(--mute)}
+.empty{background:var(--soft);border-radius:14px;padding:44px 20px;text-align:center}
+.empty p{color:var(--mute);margin:6px 0 16px}
+
+/* form */
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:46px;padding:9px 12px}
+.bar input,.filters select{width:auto}
+textarea{resize:vertical;min-height:76px}
+dialog{border:0;border-radius:16px;padding:0;width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--panel);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#120c1cb0}
+form{padding:22px}
+form .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label.f,fieldset{display:block;margin:0 0 14px;font-weight:500;font-size:15px}
+label.f>*{margin-top:5px;font-weight:400;font-size:16px}
+fieldset{border:0;padding:0}
+legend{padding:0;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pick label{position:relative;display:block}
+.pick input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.pick span{display:block;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:16px;min-height:58px}
+.pick small{display:block;font-size:13px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick input:checked+span{color:#fff;border-color:transparent}
+.pick input:checked+.duplex{background:var(--duplex)}.pick input:checked+.double{background:var(--double)}.pick input:checked+.dorm{background:var(--dorm)}
+.pick input:not(:checked)+span{background:none}
+.pick input:disabled{cursor:not-allowed}
+.pick input:disabled+span{background:var(--soft);color:var(--mute)}
+.pick input:focus-visible+span{outline:3px solid var(--double);outline-offset:2px}
+#error{color:var(--bad);font-weight:500;margin-bottom:12px}
+.end{display:flex;gap:8px;flex-wrap:wrap}
+.end .main{margin-left:auto}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(20px + var(--nav) + env(safe-area-inset-bottom));background:#231a35;color:#fff;border:1px solid #5a4d70;border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;z-index:9;max-width:calc(100vw - 32px)}
+#toast button{background:none;border:0;color:var(--sun);font-weight:600;min-height:36px}
+
+@media(max-width:1000px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.lane{min-height:180px}}
+@media(max-width:760px){
+  :root{--nav:62px}
+  header .wrap{min-height:60px;justify-content:space-between}
+  nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--sun);margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:6px}
+  nav button{flex:1;min-height:46px;padding:0}
+  main{padding-top:20px}
+  h1{font-size:25px}
+  .daylist{grid-template-columns:minmax(0,1fr);gap:22px}
+  .chart{--c:46px;--name:100px}
+  .item{grid-template-columns:minmax(0,1fr) auto}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters input{grid-column:1/-1}.filters select{width:100%}
+  dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  form{padding:max(16px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+}
+@media(max-width:560px){
+  .board{grid-template-columns:minmax(0,1fr);gap:12px}.lane{min-height:0}.lane b{font-size:34px}
+  .two{gap:10px}.pick{gap:6px}.pick span{padding-inline:8px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">Dosthel</div>
+  <nav aria-label="Main">
+    <button data-view="dashboard">Dashboard</button>
+    <button data-view="calendar">Calendar</button>
+    <button data-view="bookings">Bookings</button>
+  </nav>
+  <button class="btn main" data-new>New booking</button>
+</div></header>
+<div id="sync"><div class="wrap"><p id="sync-text" role="status"></p><button class="btn" id="sync-btn"></button></div></div>
+<main class="wrap" id="main"></main>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+<form id="form" novalidate>
+  <div class="top"><h2 id="dlg-title">New booking</h2><button type="button" class="btn icon" data-close aria-label="Close">×</button></div>
+  <label class="f">Guest name<input id="f-guest" autocomplete="off" maxlength="120"></label>
+  <div class="two">
+    <label class="f">Check-in<input type="date" id="f-in"></label>
+    <label class="f">Check-out<input type="date" id="f-out"></label>
+  </div>
+  <fieldset><legend>Rooms (pick one or more)</legend><div class="pick" id="f-rooms"></div></fieldset>
+  <div class="two">
+    <label class="f">Phone<input type="tel" id="f-phone" autocomplete="off" maxlength="40"></label>
+    <label class="f">Number of guests<input type="number" id="f-guests" min="1" max="99" inputmode="numeric"></label>
+  </div>
+  <label class="f">Booked through<select id="f-source"></select></label>
+  <label class="f">Notes<textarea id="f-notes" maxlength="2000"></textarea></label>
+  <p id="error" role="alert" hidden></p>
+  <div class="end">
+    <button type="button" class="btn bad" id="f-del">Delete</button>
+    <a class="btn" id="f-call">Call guest</a>
+    <button class="btn main">Save booking</button>
+  </div>
+</form>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script>
+'use strict';
+{
+/* ---------- rooms ---------- */
+const ROOMS = [['Duplex',3],['Double',2],['Dorm',6]]
+  .flatMap(([type,n]) => Array.from({length:n}, (_,i) => ({name:`${type} ${i+1}`, type, cls:type.toLowerCase(), first:i===0})));
+const roomOf = name => ROOMS.find(r => r.name.toLowerCase() === String(name).trim().toLowerCase());
+const SOURCES = ['Direct','Walk-in','Airbnb','Booking.com','Hostelworld','MakeMyTrip','Goibibo','Agoda','Agent','Other'];
+
+/* ---------- small helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// Dates are plain YYYY-MM-DD strings; arithmetic goes through UTC so time zones and DST never shift a day.
+const num = iso => Date.parse(iso + 'T00:00:00Z') / 864e5;
+const add = (iso, n) => new Date((num(iso) + n) * 864e5).toISOString().slice(0,10);
+const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(num(s)) && add(s,0) === s;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const fmt = (iso, o) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', {...o, timeZone:'UTC'});
+const short = iso => fmt(iso, {weekday:'short', day:'numeric', month:'short'});
+const long = iso => fmt(iso, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+/* ---------- data ---------- */
+// Deleted bookings stay as records marked deleted, so the deletion reaches other devices on sync.
+const KEY = 'dosthel:bookings';
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+let all = read(KEY, []);
+const live = () => all.filter(b => !b.deleted);
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(all)); return true; }
+  catch { toast('This browser could not save the booking. Free up storage or leave private mode.'); return false; }
+}
+function put(b) {
+  // Always later than the version it replaces, even if this device's clock runs behind.
+  const old = all.find(x => x.id === b.id);
+  const t = Math.max(Date.now(), old ? (Date.parse(old.updatedAt) || 0) + 1 : 0);
+  const rec = {...b, updatedAt:new Date(t).toISOString()};
+  const before = all;
+  all = old ? all.map(x => x.id === b.id ? rec : x) : [...all, rec];
+  if (!store()) { all = before; return false; }
+  render(); sync(); return true;
+}
+const stays = (b, d) => b.checkIn <= d && b.checkOut > d;
+const clash = (room, from, to, skip) => live().find(b => b.id !== skip && b.rooms.includes(room) && from < b.checkOut && to > b.checkIn);
+
+/* ---------- views ---------- */
+let view = 'dashboard', day = today(), month = today().slice(0,7), drawnOn = today();
+let mode = innerWidth <= 760 ? 'day' : 'month', query = '', when = 'upcoming', type = '';
+const tags = b => `<div class="rooms">${b.rooms.map(r => `<span class="tag ${roomOf(r).cls}">${r}</span>`).join('')}</div>`;
+const byIn = (a,b) => a.checkIn.localeCompare(b.checkIn) || a.guest.localeCompare(b.guest);
+
+function dashboard() {
+  const t = today(), tm = add(t,1), bs = live().sort(byIn);
+  const lanes = [
+    ['Today arriving', bs.filter(b => b.checkIn === t), 'No arrivals today', b => `Until ${short(b.checkOut)}`],
+    ['Tomorrow arriving', bs.filter(b => b.checkIn === tm), 'No arrivals tomorrow', b => `Until ${short(b.checkOut)}`],
+    ['Currently hosting', bs.filter(b => stays(b,t)), 'No guests staying tonight', b => b.checkOut === tm ? 'Leaves tomorrow' : `Leaves ${short(b.checkOut)}`],
+    ['Today departing', bs.filter(b => b.checkOut === t), 'No departures today', b => `Stayed since ${short(b.checkIn)}`],
+  ];
+  const used = new Set(bs.filter(b => stays(b,t)).flatMap(b => b.rooms)).size;
+  return `<div class="head"><div><h1>${long(t)}</h1><p class="sub">${used} of ${ROOMS.length} rooms booked tonight, ${ROOMS.length-used} free</p></div></div>
+  <div class="board">${lanes.map(([name, list, none, line]) => `<section class="lane"><div><h2>${name}</h2><b>${list.length}</b></div>
+    ${list.map(b => `<button class="stay" data-edit="${esc(b.id)}"><strong>${esc(b.guest)}</strong>${tags(b)}<small>${line(b)}, ${plural(b.guests,'guest')}</small></button>`).join('') || `<p class="none">${none}</p>`}
+  </section>`).join('')}</div>`;
+}
+
+function calendar() {
+  const isMonth = mode === 'month';
+  return `<div class="head"><h1>${isMonth ? fmt(month+'-01',{month:'long',year:'numeric'}) : long(day)}</h1>
+  <div class="bar"><div class="seg"><button data-mode="day" aria-pressed="${!isMonth}">Day</button><button data-mode="month" aria-pressed="${isMonth}">Month</button></div>
+  <button class="btn icon" data-step="-1" aria-label="Previous ${mode}">‹</button><button class="btn" data-today>Today</button><button class="btn icon" data-step="1" aria-label="Next ${mode}">›</button>
+  <input type="date" id="goto" aria-label="Go to date" value="${isMonth ? '' : day}"></div></div>${isMonth ? monthGrid() : dayList()}`;
+}
+
+function monthGrid() {
+  const t = today(), first = month+'-01', [y,m] = month.split('-').map(Number), n = new Date(Date.UTC(y,m,0)).getUTCDate(), end = add(first,n);
+  const days = Array.from({length:n}, (_,i) => add(first,i)), bs = live().filter(b => b.checkIn < end && b.checkOut >= first).sort(byIn);
+  const free = d => ROOMS.length - new Set(bs.filter(b => stays(b,d)).flatMap(b => b.rooms)).size;
+  const rows = ROOMS.map(r => {
+    const ends = []; // one lane normally; more only if two devices double-booked the room
+    const sticks = bs.filter(b => b.rooms.includes(r.name)).map(b => {
+      let l = ends.findIndex(e => e <= b.checkIn); if (l < 0) l = ends.length; ends[l] = b.checkOut;
+      // Bars run from midday of check-in to midday of check-out, so same-day turnovers sit side by side.
+      const a = Math.max(0, num(b.checkIn)-num(first)+.5), z = Math.min(n, num(b.checkOut)-num(first)+.5);
+      const label = `${r.name}: ${b.guest}, ${short(b.checkIn)} to ${short(b.checkOut)}`;
+      return `<button class="stick ${r.cls}" data-edit="${esc(b.id)}" title="${esc(label)}" aria-label="${esc(label)}" style="left:calc(var(--c)*${a} + 1px);width:calc(var(--c)*${z-a} - 3px);top:${6+l*36}px">${esc(b.guest)}</button>`;
+    }).join('');
+    const h = 44 + Math.max(0, ends.length-1)*36;
+    return `<div class="row${r.first?' gap':''}${ends.length>1?' clash':''}" style="height:${h}px"><div class="name"${ends.length>1?' title="Double-booked"':''}><i class="${r.cls}"></i>${r.name}</div>
+    <div class="cells">${days.map(d => `<button data-add="${d}" data-room="${r.name}" class="${d===t?'now':''}" aria-label="Add booking, ${r.name}, ${short(d)}"></button>`).join('')}${sticks}</div></div>`;
+  }).join('');
+  return `<div class="scroll" id="grid"><div class="chart"><div class="row"><div class="name">Rooms</div><div class="cells days">${days.map(d =>
+    `<button data-day="${d}" class="${d===t?'now':''}" aria-label="${long(d)}, ${free(d)} rooms free"><small>${fmt(d,{weekday:'short'})}</small>${+d.slice(8)}<small>${free(d)} free</small></button>`).join('')}</div></div>${rows}</div></div>
+    <p class="hint">Select a date to see that day, an empty square to add a booking, or a guest to edit.</p>`;
+}
+
+function dayList() {
+  const t = today(), bs = live().sort(byIn), start = add(day, -((new Date(num(day)*864e5).getUTCDay()+6)%7));
+  const week = Array.from({length:7}, (_,i) => add(start,i));
+  return `<div class="week">${week.map(d => `<button data-day="${d}" class="${d===t?'now':''}" aria-pressed="${d===day}" aria-label="${long(d)}"><small>${fmt(d,{weekday:'short'})}</small>${+d.slice(8)}</button>`).join('')}</div>
+  <div class="daylist">${['Duplex','Double','Dorm'].map(k => `<section><h2>${k}</h2>${ROOMS.filter(r => r.type===k).map(r => {
+    const mine = bs.filter(b => b.rooms.includes(r.name)), here = mine.filter(b => stays(b,day)), out = mine.filter(b => b.checkOut===day);
+    return `<div class="slot"><span>${r.name}</span><div>${out.map(b => `<button data-edit="${esc(b.id)}"><strong>${esc(b.guest)}</strong><small>Checks out this day</small></button>`).join('')}${
+      here.map(b => `<button class="on ${r.cls}" data-edit="${esc(b.id)}"><strong>${esc(b.guest)}</strong><small>${b.checkIn===day?'Checks in this day':'In since '+short(b.checkIn)}, until ${short(b.checkOut)}</small></button>`).join('')
+      || `<button class="free" data-add="${day}" data-room="${r.name}">Free, add booking</button>`}</div></div>`; }).join('')}</section>`).join('')}</div>`;
+}
+
+function listItems() {
+  const t = today(), q = query.trim().toLowerCase();
+  const list = live().filter(b => (when==='all' || (when==='past' ? b.checkOut < t : b.checkOut >= t)) && (!type || b.rooms.some(r => r===type))
+    && (!q || [b.guest,b.phone,b.source,b.notes,...b.rooms].join(' ').toLowerCase().includes(q))).sort(byIn);
+  if (when==='past') list.reverse();
+  if (!list.length) return live().length ? `<div class="empty"><h2>No matching bookings</h2><p>Try another search or filter.</p></div>`
+    : `<div class="empty"><h2>No bookings yet</h2><p>Add your first guest and they will show up on the dashboard and calendar.</p><button class="btn main" data-new>New booking</button></div>`;
+  return `<div class="list">${list.map(b => `<button class="item" data-edit="${esc(b.id)}"><strong>${esc(b.guest)}</strong>${tags(b)}
+    <span>${short(b.checkIn)} to ${short(b.checkOut)}</span><span class="m">${plural(num(b.checkOut)-num(b.checkIn),'night')}, ${esc(b.source)}</span></button>`).join('')}</div>`;
+}
+function bookings() {
+  const opt = (v, l, cur) => `<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
+  return `<div class="head"><h1>Bookings</h1></div><div class="filters"><input type="search" id="q" placeholder="Search name, phone or notes" aria-label="Search bookings" value="${esc(query)}">
+  <select id="when" aria-label="Dates">${opt('upcoming','Current and upcoming',when)}${opt('past','Past',when)}${opt('all','All dates',when)}</select>
+  <select id="type" aria-label="Room">${opt('','All rooms',type)}${ROOMS.map(r => opt(r.name,r.name,type)).join('')}</select></div><div id="items">${listItems()}</div>`;
+}
+
+let scrolledTo = '';
+function render() {
+  drawnOn = today();
+  document.querySelectorAll('nav button').forEach(b => b.dataset.view===view ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  // Background syncs redraw too: keep the search box alive and the month where it was scrolled.
+  if (view==='bookings' && $('items')) { $('items').innerHTML = listItems(); return; }
+  const x = $('grid')?.scrollLeft;
+  $('main').innerHTML = {dashboard, calendar, bookings}[view]();
+  const g = $('grid');
+  if (g) {
+    if (scrolledTo === month && x !== undefined) g.scrollLeft = x;
+    else { const now = g.querySelector('.days .now'); g.scrollLeft = now ? now.offsetLeft - now.offsetWidth : 0; }
+    scrolledTo = month;
+  }
+}
+const VIEWS = ['dashboard','calendar','bookings'];
+function show(v) { view = v; if (location.hash !== '#'+v) history.replaceState(null,'','#'+v); $('main').innerHTML = ''; render(); scrollTo(0,0); }
+
+/* ---------- booking form ---------- */
+let editing = null, lastIn = '';
+$('f-source').innerHTML = SOURCES.map(s => `<option>${s}</option>`).join('');
+const picked = () => [...document.querySelectorAll('#f-rooms input:checked')].map(i => i.value);
+function drawRooms(sel) {
+  const a = $('f-in').value, z = $('f-out').value, ok = isDate(a) && isDate(z) && z > a;
+  $('f-rooms').innerHTML = ROOMS.map(r => {
+    const c = ok && clash(r.name, a, z, editing?.id), on = sel.includes(r.name);
+    // A room already chosen stays selectable so it can be unticked; saving is refused while it clashes.
+    return `<label><input type="checkbox" value="${r.name}"${on?' checked':''}${c&&!on?' disabled':''}><span class="${r.cls}">${r.name}<small>${c ? 'Taken: '+esc(c.guest) : 'Free'}</small></span></label>`;
+  }).join('');
+}
+function openForm(b, preset = {}) {
+  editing = b || null;
+  const from = b?.checkIn || preset.day || today();
+  $('dlg-title').textContent = b ? 'Edit booking' : 'New booking';
+  $('f-guest').value = b?.guest || ''; $('f-phone').value = b?.phone || ''; $('f-guests').value = b?.guests || 1; $('f-notes').value = b?.notes || '';
+  if (b && !SOURCES.includes(b.source) && ![...$('f-source').options].some(o => o.value===b.source)) $('f-source').add(new Option(b.source));
+  $('f-source').value = b?.source || 'Direct';
+  $('f-in').value = lastIn = from; $('f-out').value = b?.checkOut || add(from,1); $('f-out').min = add(from,1);
+  $('f-del').hidden = !b; $('error').hidden = true;
+  const tel = (b?.phone || '').replace(/[^\d+]/g,''); $('f-call').hidden = !tel; $('f-call').href = 'tel:'+tel;
+  drawRooms(b?.rooms || (preset.room ? [preset.room] : []));
+  $('dlg').showModal(); $('dlg').scrollTop = 0; if (!b) $('f-guest').focus();
+}
+$('f-in').onchange = () => {
+  const a = $('f-in').value; if (!isDate(a)) return;
+  const nights = isDate($('f-out').value) && isDate(lastIn) ? Math.max(1, num($('f-out').value)-num(lastIn)) : 1;
+  $('f-out').min = add(a,1); $('f-out').value = add(a,nights); lastIn = a; drawRooms(picked());
+};
+$('f-out').onchange = () => drawRooms(picked());
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const b = {id:editing?.id || uid(), guest:$('f-guest').value.trim(), phone:$('f-phone').value.trim(), rooms:picked(), checkIn:$('f-in').value, checkOut:$('f-out').value,
+    guests:Math.min(99, Math.max(1, parseInt($('f-guests').value,10) || 1)), source:$('f-source').value, notes:$('f-notes').value.trim(), deleted:false};
+  const datesOk = isDate(b.checkIn) && isDate(b.checkOut);
+  const taken = datesOk && b.rooms.map(r => [r, clash(r,b.checkIn,b.checkOut,b.id)]).find(x => x[1]);
+  const err = !b.guest ? 'Enter the guest name.' : !datesOk ? 'Choose the check-in and check-out dates.' : b.checkOut <= b.checkIn ? 'Check-out must be after check-in.'
+    : !b.rooms.length ? 'Pick at least one room.' : taken ? `${taken[0]} is already booked by ${taken[1].guest}, ${short(taken[1].checkIn)} to ${short(taken[1].checkOut)}.` : '';
+  $('error').textContent = err; $('error').hidden = !err;
+  if (err) { $('error').scrollIntoView({block:'nearest'}); return; }
+  if (put(b)) { $('dlg').close(); toast('Booking saved'); }
+};
+$('f-del').onclick = () => { const b = editing; if (put({...b, deleted:true})) { $('dlg').close(); toast(`Deleted ${b.guest}'s booking`, () => put({...b, deleted:false})); } };
+
+let toastTimer;
+function toast(msg, undo) {
+  const t = $('toast'), btn = t.lastElementChild;
+  t.firstElementChild.textContent = msg; btn.hidden = !undo; btn.onclick = () => { t.hidden = true; undo(); };
+  t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, undo ? 8000 : 3500);
+}
+
+/* ---------- Google Sheets sync ---------- */
+// Same Google project and spreadsheet as the Yathroam desk, but only ever touches its own tab.
+const shared = read('yathroam:sheetSync', {});
+const CLIENT = shared.clientId || '517052187694-fuudj54ki1ttm51lt5p0a1d74lsvk182.apps.googleusercontent.com';
+const SHEET = shared.spreadsheetId || '1di2FD8iCjqQVh1IEqAjqQbukigsWSemnS6akaVr2FnA';
+const TAB = 'Dosthel';
+const HEAD = ['Booking ID','Guest name','Phone','Rooms','Check-in','Check-out','Guests','Booked through','Notes','Status','Last updated'];
+const toRow = b => [b.id,b.guest,b.phone,b.rooms.join(', '),b.checkIn,b.checkOut,String(b.guests),b.source,b.notes,b.deleted?'Deleted':'Active',b.updatedAt];
+function fromRow(r) {
+  const b = {id:r[0], guest:r[1]||'', phone:r[2]||'', rooms:[...new Set((r[3]||'').split(',').map(x => roomOf(x)?.name).filter(Boolean))], checkIn:r[4]||'', checkOut:r[5]||'',
+    guests:parseInt(r[6],10)||1, source:r[7]||'Other', notes:r[8]||'', deleted:/^deleted$/i.test((r[9]||'').trim()), updatedAt:r[10]||''};
+  return b.guest && b.rooms.length && isDate(b.checkIn) && isDate(b.checkOut) && b.checkOut > b.checkIn ? b : null;
+}
+let token = null, busy = false, again = false, ready = false, problem = '', syncedAt = '';
+try { const s = JSON.parse(sessionStorage.getItem('dosthel:token')); if (s?.until > Date.now()) token = s.value; } catch {}
+function status() {
+  $('sync').classList.toggle('err', !!problem);
+  $('sync-text').textContent = problem || (busy ? 'Syncing…' : token ? `Synced with Google Sheets${syncedAt ? ' at '+syncedAt : ''}`
+    : read('dosthel:linked', false) ? 'Sync is paused. Reconnect to share changes with your other devices.' : 'Bookings are saved on this device only. Connect Google Sheets to use them on phone and desktop.');
+  $('sync-btn').textContent = token ? 'Sync now' : read('dosthel:linked', false) ? 'Reconnect' : 'Connect Google Sheets';
+}
+async function api(path, method, body) {
+  const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET}${path}`, {method, headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'}, body:body && JSON.stringify(body)});
+  if (r.status === 401) { token = null; try { sessionStorage.removeItem('dosthel:token'); } catch {} throw new Error('Google sign-in expired. Reconnect to keep syncing.'); }
+  if (!r.ok) throw new Error(({403:'This Google account cannot edit the booking sheet.',404:'The booking sheet was not found.',429:'Google Sheets is busy. Try again in a minute.'})[r.status] || `Google Sheets returned an error (${r.status}).`);
+  return r.json();
+}
+async function sync() {
+  if (!token) return status();
+  if (busy) { again = true; return; }
+  busy = true; problem = ''; status();
+  try {
+    if (!ready) {
+      const meta = await api('?fields=sheets.properties.title','GET');
+      if (!(meta.sheets||[]).some(s => s.properties.title === TAB)) await api(':batchUpdate','POST',{requests:[{addSheet:{properties:{title:TAB}}}]});
+      ready = true;
+    }
+    const rows = (await api(`/values/${TAB}!A1:K`,'GET')).values || [], at = new Map(), bad = [], updates = [], appends = [];
+    if (!rows.length) updates.push({range:`${TAB}!A1:K1`, values:[HEAD]});
+    // Newest edit wins. On a tie the sheet wins, so changes typed straight into the sheet are picked up.
+    const local = new Map(all.map(b => [b.id,b]));
+    rows.forEach((r,i) => {
+      if (!i || !r[0]) return;
+      at.set(r[0], i+1);
+      const b = fromRow(r), mine = local.get(r[0]);
+      if (!b) { bad.push(i+1); return; }
+      if (!mine || (Date.parse(b.updatedAt)||0) >= (Date.parse(mine.updatedAt)||0)) local.set(b.id,b);
+      else updates.push({range:`${TAB}!A${i+1}:K${i+1}`, values:[toRow(mine)]});
+    });
+    const next = [...local.values()], changed = JSON.stringify(next) !== JSON.stringify(all);
+    all = next; store(); if (changed) render();
+    all.forEach(b => { if (!at.has(b.id)) appends.push(toRow(b)); });
+    if (updates.length) await api('/values:batchUpdate','POST',{valueInputOption:'RAW',data:updates});
+    if (appends.length) await api(`/values/${TAB}!A:K:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,'POST',{values:appends});
+    syncedAt = new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+    if (bad.length) problem = `Synced, but could not read sheet row ${bad.join(', ')}. Check the room names and use dates like 2026-01-31.`;
+  } catch (e) {
+    problem = e instanceof TypeError ? 'No connection to Google Sheets. Your changes are saved here and will sync later.' : e.message;
+  }
+  busy = false; status();
+  if (again) { again = false; sync(); }
+}
+let client;
+$('sync-btn').onclick = () => {
+  if (token) return sync();
+  if (!window.google?.accounts?.oauth2) { problem = 'Google sign-in has not loaded. Check your connection and open this page in Chrome or Safari.'; return status(); }
+  client ||= google.accounts.oauth2.initTokenClient({client_id:CLIENT, scope:'https://www.googleapis.com/auth/spreadsheets',
+    callback:r => {
+      if (r.error) { problem = 'Google sign-in did not finish. Try again.'; return status(); }
+      token = r.access_token;
+      try { sessionStorage.setItem('dosthel:token', JSON.stringify({value:token, until:Date.now()+(r.expires_in-60)*1000})); localStorage.setItem('dosthel:linked','true'); } catch {}
+      sync();
+    },
+    error_callback:() => { problem = 'Google sign-in was closed or blocked. Allow pop-ups and try again.'; status(); }});
+  client.requestAccessToken({prompt:''});
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.view) show(d.view);
+  else if ('new' in d) openForm(null, {day: view==='calendar' && mode==='day' ? day : undefined});
+  else if ('close' in d) $('dlg').close();
+  else if (d.edit) { const x = live().find(x => x.id===d.edit); if (x) openForm(x); }
+  else if (d.add) openForm(null, {day:d.add, room:d.room});
+  else if (d.day) { day = d.day; month = day.slice(0,7); mode = 'day'; render(); }
+  else if (d.mode) { mode = d.mode; if (mode==='month') month = day.slice(0,7); else if (day.slice(0,7)!==month) day = month+'-01'; scrolledTo = ''; render(); }
+  else if ('today' in d) { day = today(); month = day.slice(0,7); scrolledTo = ''; render(); }
+  else if (d.step) { if (mode==='day') { day = add(day,+d.step); month = day.slice(0,7); } else month = (+d.step > 0 ? add(month+'-28',7) : add(month+'-01',-1)).slice(0,7); render(); }
+});
+$('main').addEventListener('input', e => { if (e.target.id==='q') { query = e.target.value; render(); } });
+$('main').addEventListener('change', e => {
+  const v = e.target.value;
+  if (e.target.id==='when') { when = v; render(); }
+  if (e.target.id==='type') { type = v; render(); }
+  if (e.target.id==='goto' && isDate(v)) { day = v; month = v.slice(0,7); mode = 'day'; render(); }
+});
+addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS.includes(v) && v!==view) show(v); });
+addEventListener('storage', e => { if (e.key===KEY) { all = read(KEY, []); render(); } });
+// Left open overnight, "today" must move on; also pull other devices' changes when the page is looked at.
+const wake = () => { if (document.hidden) return; if (drawnOn !== today()) { if (day===drawnOn) day = today(); render(); } if (token) sync(); };
+document.addEventListener('visibilitychange', wake);
+addEventListener('online', wake);
+setInterval(wake, 60000);
+
+show(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard');
+status(); if (token) sync();
+}
+</script>
+</body>
+</html>
