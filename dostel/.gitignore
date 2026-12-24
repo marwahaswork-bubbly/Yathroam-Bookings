@@ -1,0 +1,4 @@
+public/config.json
+.firebase/
+.firebaserc
+*.log
