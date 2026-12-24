@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dostel bookings</title>
 <meta name="claude:search" content="Hostel booking desk. Shows guests arriving today and tomorrow, staying now and leaving today, plus a month calendar of how many dorm beds, double rooms and duplex rooms are sold each night, where choosing a date opens its bookings. Staff add, edit, search and delete bookings. Staff also add or delete the beds and rooms on sale. Dark green and cream, works on phone and desktop. Also a reservation calendar or front desk planner.">
@@ -263,8 +266,9 @@ function freeFor(t, from, to, skip) { // what is free on every night of the stay
 const status = msg => { $('sync').hidden = !msg; $('sync-text').textContent = msg || ''; };
 async function connect() {
   const slow = setTimeout(() => status('Still trying to load bookings. Check your internet connection.'), 10000);
-  const db = await window.claude?.use?.('db');
-  if (!db) { clearTimeout(slow); status('Bookings could not be opened. Open this page from your Claude account while signed in.'); return; }
+  // Inside Claude the page has a built-in database; on the website store.js signs staff in and opens Firebase.
+  const db = window.claude?.use ? await window.claude.use('db') : await (await import('./store.js')).open();
+  if (!db) { clearTimeout(slow); status('Bookings could not be opened. Reload the page and sign in.'); return; }
   col = db.collection('bookings'); roomsDoc = db.doc('settings/rooms');
   const arrived = (what, cached) => {
     if (!cached) { got[what] = true; if (got.bookings && got.rooms) { fresh = true; clearTimeout(slow); status(''); } }
@@ -284,6 +288,7 @@ async function connect() {
   }, lost);
 }
 const failed = e => e?.code === 'quota_exceeded' ? 'Storage is full. Delete some old bookings and try again.'
+  : e?.code === 'permission-denied' ? 'This login is not allowed to save. Log out and log in again.'
   : e?.code === 'invalid_argument' ? 'You have view-only access, so this was not saved.' : 'Not saved. Check your connection and try again.';
 
 /* ---------- views ---------- */
