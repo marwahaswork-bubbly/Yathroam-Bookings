@@ -246,12 +246,12 @@
   .toast{z-index:80;}
   @media (max-width: 780px){
     .shell{display:block;}
-    .sidebar{justify-content:space-between;padding:10px 16px;}
+    .sidebar{position:sticky;top:0;z-index:40;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;}
     .sidebar-foot{display:flex;border:0;margin:0;padding:0;}.sidebar-foot span{display:none;}
-    .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;gap:4px;background:var(--ink);padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
+    .nav{order:3;flex:1 0 100%;margin:0;gap:4px;}
     .nav-btn{flex:1 1 auto;justify-content:center;gap:5px;padding:12px 4px;font-size:13px;}
     .nav-count{padding:0 5px;}
-    .main{padding:18px 14px 90px;}
+    .main{padding:18px 14px 30px;}
     .topbar>div{flex-wrap:wrap;}.topbar select{width:100%;}
     .btn{min-height:42px;}
     select,input[type=text],input[type=date],input[type=number],textarea{font-size:16px;min-height:44px;max-width:100%;}
